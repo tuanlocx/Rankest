@@ -244,6 +244,3 @@ Mã lỗi thường gặp: `VALIDATION_ERROR` (400), `INVALID_JSON` (400), `INVA
 - Không có tính năng tự động xóa ảnh R2 khi nhân vật bị gỡ; cần dọn thủ công nếu cần.
 - Ảnh seed lưu cục bộ trong bundle tĩnh; ảnh do người dùng tải lên phụ thuộc R2 (local dev dùng thư mục `.wrangler/state/v3/r2`).
 - Chưa có test tự động trong repo (bộ kiểm thử đã chạy thủ công trong quá trình phát triển).
-#   R a n k e s t  
- #   R a n k e s t  
- 
