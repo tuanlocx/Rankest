@@ -1,4 +1,4 @@
-# TOÀN DIỆN — Ai là người toàn diện nhất?
+# Rate Đi Bạn
 
 Nền tảng cộng đồng đánh giá & bình chọn nhân vật: mỗi người chấm bốn chỉ số **Ngoại hình, Tính cách, IQ, EQ** (thang 1–10, bước 0,5), hệ thống tổng hợp thành **OVR** và xếp hạng theo 5 góc nhìn. Giao diện tối giản lấy cảm hứng từ Nike (trắng/đen, chữ in hoa đậm, ảnh chân dung 3:4), tối ưu mobile-first (390px) rồi mở rộng 768px và 1280–1440px.
 
