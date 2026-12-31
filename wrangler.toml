@@ -1,0 +1,26 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "toan-dien"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "dist"
+
+# 1) Tạo D1:  npx wrangler d1 create toan-dien-db
+# 2) Dán database_id thật vào bên dưới (bắt buộc trước khi deploy remote).
+[[d1_databases]]
+binding = "DB"
+database_name = "toan-dien-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# 1) Tạo R2:  npx wrangler r2 bucket create toan-dien-images
+# 2) Có thể đặt PUBLIC_R2_BASE_URL (custom domain) để trả URL ảnh trực tiếp từ R2.
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "toan-dien-images"
+
+[vars]
+# Không đặt bí mật trong file này khi deploy thật. Dùng:
+#   npx wrangler pages secret put VOTER_SALT
+#   npx wrangler pages secret put TURNSTILE_SECRET_KEY   (tùy chọn)
+#   npx wrangler pages secret put PUBLIC_R2_BASE_URL     (tùy chọn)
+# Khi chạy local, có thể tạo file .dev.vars (xem .dev.vars.example).
+PUBLIC_R2_BASE_URL = ""
