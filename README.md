@@ -3,7 +3,7 @@
 Nền tảng cộng đồng đánh giá & bình chọn nhân vật: mỗi người chấm bốn chỉ số **Ngoại hình, Tính cách, IQ, EQ** (thang 1–10, bước 0,5), hệ thống tổng hợp thành **OVR** và xếp hạng theo 5 góc nhìn. Giao diện tối giản lấy cảm hứng từ Nike (trắng/đen, chữ in hoa đậm, ảnh chân dung 3:4), tối ưu mobile-first (390px) rồi mở rộng 768px và 1280–1440px.
 
 - **Frontend:** TypeScript + React 18 + Vite + Tailwind CSS + React Router
-- **Backend:** Cloudflare Pages Functions (Hono + Zod)
+- **Backend:** Cloudflare Workers Static Assets (Hono + Zod)
 - **Dữ liệu:** Cloudflare D1 (SQLite) + Cloudflare R2 (ảnh)
 
 ---
@@ -30,25 +30,25 @@ Ngoài ra:
 
 ```
 Trình duyệt (React SPA)
-   │  /api/*            → Pages Functions (functions/api/[[route]].ts → worker/app.ts)
-   │  tài nguyên tĩnh   → dist/ (Vite build, CDN của Cloudflare Pages)
+   │  /api/*            → Worker (worker/index.ts → worker/app.ts)
+   │  tài nguyên tĩnh   → dist/ (Workers Static Assets, CDN của Cloudflare)
    ▼
 Hono + Zod
    ├── D1 (binding DB)     : characters, votes, reports
    └── R2 (binding IMAGES) : ảnh do người dùng tải lên (characters/<năm>/<uuid>.<ext>)
 ```
 
-- Toàn bộ API nằm trong một catch-all Pages Function `functions/api/[[route]].ts`, giao việc cho Hono app trong `worker/app.ts`. Gọi `/api/health` để kiểm tra D1.
+- Toàn bộ API được Hono app trong `worker/app.ts` xử lý qua entrypoint `worker/index.ts`; cấu hình `run_worker_first` chỉ định `/api/*` đi vào Worker. Gọi `/api/health` để kiểm tra D1.
 - Logic dùng chung (danh mục, nhãn, schema Zod, công thức điểm) đặt ở `src/shared/` và được cả frontend lẫn worker import.
-- Trang được Vite build vào `dist/`; khi deep-link vào `/bang-xep-hang`, Cloudflare Pages tự phục vụ `index.html` (SPA fallback) còn `/api/*` đi vào Functions.
+- Trang được Vite build vào `dist/`; Workers Static Assets tự phục vụ `index.html` cho các deep-link SPA, còn `/api/*` được định tuyến đến Worker.
 - Ảnh seed nằm sẵn trong `public/seed/` (không phụ thuộc R2). Ảnh người dùng tải lên được trả về dưới dạng `/api/images/<key>` (hoặc URL R2 công khai nếu đặt `PUBLIC_R2_BASE_URL`).
 
 ### Cấu trúc thư mục
 
 ```
 .
-├── functions/api/[[route]].ts   # Điểm vào Pages Function cho /api/*
 ├── worker/
+│   ├── index.ts                 # Entrypoint Cloudflare Worker
 │   ├── app.ts                   # Hono app: routes, upload, phục vụ ảnh R2, xử lý lỗi
 │   ├── identity.ts              # Cookie ẩn danh td_uid + băm SHA-256 + salt
 │   ├── mappers.ts               # Chuyển row D1 → DTO (làm tròn điểm, userVote…)
@@ -66,7 +66,7 @@ Hono + Zod
 │   ├── state/                   # ToastContext, RefreshContext, CharacterSheetContext
 │   ├── hooks/, lib/             # useDebouncedValue, useEscapeKey, useLockBodyScroll, nén ảnh…
 │   ├── App.tsx, main.tsx, index.css
-├── wrangler.toml                # Binding D1/R2 + cấu hình Pages
+├── wrangler.toml                # Entrypoint, Static Assets và binding D1/R2
 ├── vite.config.ts               # Proxy /api → 127.0.0.1:8788 khi dev
 ├── .dev.vars.example            # Mẫu biến server cho local (.dev.vars)
 ├── .env.example                 # Mẫu biến client (VITE_TURNSTILE_SITE_KEY)
@@ -98,8 +98,8 @@ Các cách chạy khác:
 
 | Lệnh | Việc làm |
 | --- | --- |
-| `npm run preview` | Build rồi chạy `wrangler pages dev dist` tại `http://127.0.0.1:8788` — **giống production nhất** (có `_headers`, Functions, D1, R2 local) |
-| `npm run dev` | Build, rồi chạy song song Vite (`http://127.0.0.1:5173`, hot reload, proxy `/api` sang 8788) và `wrangler pages dev` (8788). Lưu ý: Vite không áp dụng `public/_headers` |
+| `npm run preview` | Build rồi chạy `wrangler dev` tại `http://127.0.0.1:8788` — **giống production nhất** (có `_headers`, Worker, D1, R2 local) |
+| `npm run dev` | Build, rồi chạy song song Vite (`http://127.0.0.1:5173`, hot reload, proxy `/api` sang 8788) và `wrangler dev` (8788). Lưu ý: Vite không áp dụng `public/_headers` |
 | `npm run dev:web` / `npm run dev:api` | Chạy riêng từng phần (API cần `dist` đã build) |
 | `npm run db:reset:local` | Xóa sạch dữ liệu local (chạy lại `0001_init.sql` rồi `seed.sql`) |
 | `npm run typecheck` | Kiểm tra kiểu cho app, worker và file cấu hình |
@@ -130,34 +130,31 @@ npx wrangler d1 create toan-dien-db
 # 2) Tạo bucket R2
 npx wrangler r2 bucket create toan-dien-images
 
-# 3) Tạo Pages project (một lần)
-npx wrangler pages project create toan-dien --production-branch main
-
-# 4) Áp migration (+ seed nếu muốn có dữ liệu mẫu) lên D1 remote
+# 3) Áp migration (+ seed nếu muốn có dữ liệu mẫu) lên D1 remote
 npx wrangler d1 migrations apply toan-dien-db --remote   # hoặc: npm run db:migrate:remote
 npx wrangler d1 execute toan-dien-db --remote --file=seed.sql   # tùy chọn — hoặc: npm run db:seed:remote
 
-# 5) Đặt secret cho môi trường production
-npx wrangler pages secret put VOTER_SALT
-npx wrangler pages secret put TURNSTILE_SECRET_KEY     # tùy chọn
-# PUBLIC_R2_BASE_URL: có thể đặt bằng `pages secret put` hoặc thêm biến thường trong [vars] của wrangler.toml
+# 4) Đặt secret cho Worker production
+npx wrangler secret put VOTER_SALT
+npx wrangler secret put TURNSTILE_SECRET_KEY     # tùy chọn
+# PUBLIC_R2_BASE_URL: tùy chọn, dùng `npx wrangler secret put PUBLIC_R2_BASE_URL`
 
-# 6) Build (có typecheck) và deploy
+# 5) Build (có typecheck) và deploy
 npm run deploy
 ```
 
 Ghi chú quan trọng:
 
 - **Bắt buộc** thay `database_id = "00000000-0000-0000-0000-000000000000"` trong `wrangler.toml` bằng ID thật sau bước 1.
-- `npm run deploy` = `npm run build && wrangler pages deploy dist --project-name toan-dien --branch main`; nhánh `main` là production nếu project có production branch là `main`.
+- `npm run deploy` = `npm run build && wrangler deploy`; cấu hình `wrangler.toml` triển khai Worker `ratediban` cùng assets trong `dist/`.
 - Nếu bật Turnstile, đặt `VITE_TURNSTILE_SITE_KEY` trong môi trường build **trước khi** chạy `npm run deploy` (giá trị được nhúng vào bundle lúc build).
-- Nếu dùng `PUBLIC_R2_BASE_URL`, bucket cần được bật truy cập công khai (custom domain / R2.dev). Nếu không, ảnh đi qua `/api/images/<key>` và được cache vĩnh viễn (`Cache-Control: immutable`, hỗ trợ `ETag`/`304`).
+- Nếu dùng `PUBLIC_R2_BASE_URL`, đặt giá trị qua Worker secret hoặc `[vars]` trong `wrangler.toml`; bucket cần được bật truy cập công khai (custom domain / R2.dev). Nếu không, ảnh đi qua `/api/images/<key>` và được cache vĩnh viễn (`Cache-Control: immutable`, hỗ trợ `ETag`/`304`).
 - Không bao giờ commit `.dev.vars`, `.env.local` hay secret thật.
 
 ### Kiểm tra nhanh sau deploy
 
 ```bash
-curl https://<project>.pages.dev/api/health
+curl https://ratediban.<your-subdomain>.workers.dev/api/health
 # → {"ok":true,"service":"toan-dien-api"}
 ```
 
@@ -229,7 +226,7 @@ Mã lỗi thường gặp: `VALIDATION_ERROR` (400), `INVALID_JSON` (400), `INVA
 ## 8. Kiểm thử đã thực hiện
 
 - `npm run typecheck` và `npm run build` sạch lỗi.
-- Kiểm thử API đầu-cuối trên `wrangler pages dev` + D1/R2 local: xếp hạng & tie-break, lọc/tìm kiếm, phân trang con trỏ, vote lần đầu/cập nhật (không nhân bản phiếu), upload ảnh thật + từ chối ảnh giả/> 3MB/sai định dạng, tạo nhân vật, báo cáo & chống trùng, lỗi Zod/404.
+- Kiểm thử API đầu-cuối trên `wrangler dev` + D1/R2 local: xếp hạng & tie-break, lọc/tìm kiếm, phân trang con trỏ, vote lần đầu/cập nhật (không nhân bản phiếu), upload ảnh thật + từ chối ảnh giả/> 3MB/sai định dạng, tạo nhân vật, báo cáo & chống trùng, lỗi Zod/404.
 - Kiểm thử giao diện bằng trình duyệt tự động ở 390×844, 768×1024 và 1440×900: không tràn ngang, không lỗi console, mọi nút/tab/thanh trượt ≥ 44px, luồng chấm điểm, cập nhật phiếu trong sheet, báo cáo, đề cử (validate → nén & tải ảnh → xem trước → thành công → CTA sang trang bình chọn).
 - Kiểm thử thêm ở 320/360/1024/1280px (không tràn ngang), deep-link SPA (`/bang-xep-hang` trả `index.html` kèm CSP), cache ảnh seed, và luồng **Turnstile** với khóa test chính thức của Cloudflare (`1x00000000000000000000AA` / `1x0000000000000000000000000000000AA`): widget render trong CSP hiện tại, token được gửi kèm và xác minh thành công ở server.
 

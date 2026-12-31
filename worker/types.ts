@@ -1,7 +1,7 @@
 export interface Env {
   DB: D1Database;
   IMAGES: R2Bucket;
-  /** Bí mật để băm mã định danh người dùng ẩn danh. Nên đặt bằng `wrangler pages secret put VOTER_SALT`. */
+  /** Bí mật để băm mã định danh người dùng ẩn danh. Nên đặt bằng `wrangler secret put VOTER_SALT`. */
   VOTER_SALT?: string;
   /** Tùy chọn: domain công khai của bucket R2 (ví dụ https://img.example.com). Bỏ trống để phục vụ qua /api/images/*. */
   PUBLIC_R2_BASE_URL?: string;
