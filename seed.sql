@@ -1,7 +1,7 @@
 -- seed.sql — 10 nhân vật mẫu + 39 lượt vote đa dạng
 -- Chạy sau migration:
---   Local : wrangler d1 execute toan-dien-db --local --file=seed.sql
---   Remote: wrangler d1 execute toan-dien-db --remote --file=seed.sql
+--   Local : wrangler d1 execute ratediban-db --local --file=seed.sql
+--   Remote: wrangler d1 execute ratediban-db --remote --file=seed.sql
 --
 -- Ghi chú:
 -- * Dùng INSERT OR IGNORE để có thể chạy lại mà không nhân đôi dữ liệu.

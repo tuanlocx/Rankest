@@ -161,13 +161,13 @@ export default function HomePage() {
         <div className="mt-5 grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-8">
           <h1 className="text-balance text-[clamp(2.95rem,12.6vw,4.5rem)] font-black uppercase leading-[0.92] tracking-[-0.045em] lg:col-span-8 lg:text-[clamp(4.5rem,6.8vw,6.25rem)]">
             <span className="block">Ai là người</span>
-            <span className="block">toàn diện</span>
+            <span className="block">đáng rate</span>
             <span className="block">nhất?</span>
           </h1>
 
           <div className="lg:col-span-4 lg:pb-2">
             <p className="max-w-md text-[15px] leading-[1.65] text-muted md:text-base">
-              Chấm điểm Ngoại hình, Tính cách, IQ và EQ. Cộng đồng quyết định ai thực sự toàn diện.
+              Chấm điểm Ngoại hình, Tính cách, IQ và EQ. Cộng đồng quyết định ai thực sự đáng rate.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-2.5">
               <Link
@@ -260,21 +260,21 @@ export default function HomePage() {
                 </Link>
               </div>
             ) : (
-              <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0">
+              <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0">
                 {data.top3.map((entry, index) => (
                   <button
                     key={entry.id}
                     type="button"
                     onClick={() => openCharacter(entry.id)}
                     aria-label={`Xem chi tiết ${entry.name}`}
-                    className="group w-[78vw] max-w-[320px] shrink-0 snap-start text-left sm:w-auto sm:max-w-none"
+                    className="group w-[78vw] max-w-[320px] shrink-0 snap-start text-left md:w-auto md:max-w-none"
                   >
                     <div className="relative aspect-[3/4] overflow-hidden rounded-[2px] bg-mist">
                       <CharacterImage
                         src={entry.imageUrl}
                         alt={entry.name}
                         eager={index < 2}
-                        sizes="(min-width: 640px) 33vw, 78vw"
+                        sizes="(min-width: 768px) 33vw, 78vw"
                         imgClassName="transition-transform duration-500 ease-swift group-hover:scale-[1.035] group-active:scale-[1.01]"
                       />
                       <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1.5 text-[10px] font-bold uppercase leading-none tracking-[0.14em] tabular-nums text-ink">
@@ -287,7 +287,7 @@ export default function HomePage() {
                         <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-muted">
                           {entry.category ?? 'Chưa phân loại'}
                         </p>
-                        <h3 className="mt-1.5 truncate text-[20px] font-bold uppercase leading-none tracking-[-0.035em] md:text-[24px]">
+                        <h3 className="mt-1.5 line-clamp-2 text-[20px] font-bold uppercase leading-[1.05] tracking-[-0.035em] lg:text-[24px]">
                           {entry.name}
                         </h3>
                         <p className="mt-2 text-[11px] font-medium tabular-nums text-muted">
@@ -295,7 +295,7 @@ export default function HomePage() {
                         </p>
                       </div>
                       <div className="shrink-0 text-right">
-                        <p className="text-[34px] font-extrabold leading-[0.85] tracking-[-0.05em] tabular-nums md:text-[42px]">
+                        <p className="text-[34px] font-extrabold leading-[0.85] tracking-[-0.05em] tabular-nums lg:text-[42px]">
                           {formatScore(entry.ovr)}
                         </p>
                         <p className="mt-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-muted">OVR</p>
@@ -310,7 +310,7 @@ export default function HomePage() {
           {/* -------------------------- 4 LEADERS BY METRIC ----------------------- */}
           <section aria-labelledby="home-leaders" className="mx-auto mt-14 max-w-[1320px] px-5 sm:px-6 md:mt-24 md:px-8 lg:px-10">
             <SectionHeading index="02 / Dẫn đầu" title="Dẫn đầu theo chỉ số" />
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
               {data.leaders.map(({ metric, item }) => (
                 <button
                   key={metric}
@@ -330,8 +330,8 @@ export default function HomePage() {
                   </div>
 
                   {item ? (
-                    <div className="mt-4 flex items-end gap-2.5 md:mt-6 md:gap-3.5">
-                      <div className="aspect-[3/4] w-[46px] shrink-0 overflow-hidden rounded-[2px] bg-mist md:w-[62px]">
+                    <div className="mt-4 flex items-end gap-2 md:mt-6 md:gap-3.5">
+                      <div className="aspect-[3/4] w-10 shrink-0 overflow-hidden rounded-[2px] bg-mist sm:w-[46px] md:w-[62px]">
                         <CharacterImage
                           src={item.imageUrl}
                           alt=""
@@ -339,7 +339,7 @@ export default function HomePage() {
                         />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[14px] font-semibold leading-tight tracking-[-0.015em] md:text-[16px]">
+                        <p className="truncate text-[13px] font-semibold leading-tight tracking-[-0.015em] sm:text-[14px] md:text-[16px]">
                           {item.name}
                         </p>
                         <p className="mt-1 text-[10.5px] font-medium tabular-nums text-muted md:text-[11px]">
@@ -443,7 +443,7 @@ function HomeSkeleton() {
           </div>
           <Skeleton className="h-11 w-28 rounded-full" />
         </div>
-        <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
           {[0, 1, 2].map((item) => (
             <div key={item} className="space-y-3">
               <Skeleton className="aspect-[3/4] w-full rounded-[2px]" />
@@ -464,7 +464,7 @@ function HomeSkeleton() {
           <Skeleton className="h-2.5 w-28 rounded-full" />
           <Skeleton className="h-9 w-64 rounded-full md:h-12 md:w-80" />
         </div>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
           {[0, 1, 2, 3].map((item) => (
             <Skeleton key={item} className="h-[178px] w-full rounded-[2px] md:h-[224px]" />
           ))}

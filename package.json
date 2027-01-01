@@ -1,5 +1,5 @@
 {
-  "name": "toan-dien",
+  "name": "ratediban",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -12,11 +12,11 @@
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.worker.json --noEmit && tsc -p tsconfig.node.json --noEmit",
     "preview": "npm run build && wrangler dev --ip 127.0.0.1 --port 8788",
     "deploy": "npm run build && wrangler deploy",
-    "db:migrate:local": "wrangler d1 migrations apply toan-dien-db --local",
-    "db:seed:local": "wrangler d1 execute toan-dien-db --local --file=seed.sql",
-    "db:reset:local": "wrangler d1 execute toan-dien-db --local --file=migrations/0001_init.sql && wrangler d1 execute toan-dien-db --local --file=seed.sql",
-    "db:migrate:remote": "wrangler d1 migrations apply toan-dien-db --remote",
-    "db:seed:remote": "wrangler d1 execute toan-dien-db --remote --file=seed.sql"
+    "db:migrate:local": "wrangler d1 migrations apply ratediban-db --local",
+    "db:seed:local": "wrangler d1 execute ratediban-db --local --file=seed.sql",
+    "db:reset:local": "wrangler d1 execute ratediban-db --local --file=migrations/0001_init.sql && wrangler d1 execute ratediban-db --local --file=seed.sql",
+    "db:migrate:remote": "wrangler d1 migrations apply ratediban-db --remote",
+    "db:seed:remote": "wrangler d1 execute ratediban-db --remote --file=seed.sql"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.1.1",

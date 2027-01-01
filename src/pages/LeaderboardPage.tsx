@@ -8,7 +8,7 @@ import {
   type LeaderboardResponse,
 } from '@/api/client';
 import { CharacterImage } from '@/components/CharacterImage';
-import { CloseIcon, RefreshIcon, SearchIcon, ChevronDownIcon } from '@/components/Icons';
+import { CloseIcon, RefreshIcon, SearchIcon } from '@/components/Icons';
 import { Skeleton } from '@/components/Skeleton';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { cn } from '@/lib/cn';
@@ -173,7 +173,7 @@ function RankRow({
       type="button"
       onClick={onOpen}
       aria-label={`Xem chi tiết ${entry.name}${entry.rank ? `, hạng ${entry.rank}` : ', chưa xếp hạng'}`}
-      className="group grid min-h-[76px] w-full grid-cols-[30px_44px_minmax(0,1fr)_auto] items-center gap-3 border-b border-line py-3 text-left transition-colors duration-200 hover:bg-haze lg:grid-cols-[44px_52px_minmax(0,1fr)_repeat(4,76px)_100px] lg:gap-4 lg:px-2"
+      className="group grid min-h-[76px] w-full grid-cols-[38px_44px_minmax(0,1fr)_auto] items-center gap-3 border-b border-line py-3 text-left transition-colors duration-200 hover:bg-haze md:grid-cols-[52px_52px_minmax(0,1fr)_auto] lg:grid-cols-[52px_52px_minmax(0,1fr)_repeat(4,76px)_100px] lg:gap-4 lg:px-2"
     >
       <span
         className={cn(
@@ -367,7 +367,7 @@ export default function LeaderboardPage() {
           })}
         </div>
 
-        <div className="mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+        <div className="mt-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
           <div className="relative">
             <SearchIcon
               size={18}
@@ -396,8 +396,8 @@ export default function LeaderboardPage() {
             )}
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <div className="relative min-w-0 flex-1 md:w-[220px] md:flex-none">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <div className="w-full sm:w-[220px]">
               <label htmlFor="leaderboard-category" className="sr-only">
                 Lọc theo danh mục
               </label>
@@ -405,7 +405,7 @@ export default function LeaderboardPage() {
                 id="leaderboard-category"
                 value={category ?? ''}
                 onChange={(event) => updateParam('category', event.target.value || null)}
-                className="h-11 w-full appearance-none truncate rounded-full border border-line bg-white pl-4 pr-9 text-base font-medium text-ink outline-none transition-colors focus:border-ink focus-visible:outline-none"
+                className="select-chevron h-11 w-full truncate rounded-full border border-line bg-white pl-4 pr-9 text-base font-medium text-ink outline-none transition-colors focus:border-ink focus-visible:outline-none"
               >
                 <option value="">Mọi danh mục</option>
                 {CATEGORIES.map((item) => (
@@ -414,23 +414,19 @@ export default function LeaderboardPage() {
                   </option>
                 ))}
               </select>
-              <ChevronDownIcon
-                size={16}
-                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-muted"
-              />
             </div>
 
             <div
               role="group"
               aria-label="Phạm vi xếp hạng"
-              className="flex shrink-0 rounded-full bg-mist p-0.5"
+              className="flex shrink-0 self-stretch rounded-full bg-mist p-0.5 sm:self-auto"
             >
               <button
                 type="button"
                 aria-pressed={mode === 'official'}
                 onClick={() => updateParam('mode', null)}
                 className={cn(
-                  'h-11 rounded-full px-3.5 text-[12.5px] font-semibold transition-colors duration-200 sm:px-4',
+                  'h-11 flex-1 rounded-full px-4 text-[12.5px] font-semibold transition-colors duration-200 sm:flex-none',
                   mode === 'official' ? 'bg-ink text-white' : 'text-muted hover:text-ink',
                 )}
               >
@@ -441,7 +437,7 @@ export default function LeaderboardPage() {
                 aria-pressed={mode === 'all'}
                 onClick={() => updateParam('mode', 'all')}
                 className={cn(
-                  'h-11 rounded-full px-3.5 text-[12.5px] font-semibold transition-colors duration-200 sm:px-4',
+                  'h-11 flex-1 rounded-full px-4 text-[12.5px] font-semibold transition-colors duration-200 sm:flex-none',
                   mode === 'all' ? 'bg-ink text-white' : 'text-muted hover:text-ink',
                 )}
               >
@@ -556,7 +552,7 @@ export default function LeaderboardPage() {
                 </div>
 
                 {/* Tiêu đề cột trên desktop */}
-                <div className="hidden border-b border-ink py-3 lg:grid lg:grid-cols-[44px_52px_minmax(0,1fr)_repeat(4,76px)_100px] lg:gap-4 lg:px-2">
+                <div className="hidden border-b border-ink py-3 lg:grid lg:grid-cols-[52px_52px_minmax(0,1fr)_repeat(4,76px)_100px] lg:gap-4 lg:px-2">
                   <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted">#</span>
                   <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted">Ảnh</span>
                   <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted">Nhân vật</span>

@@ -2,9 +2,9 @@ import type { MiddlewareHandler } from 'hono';
 import { getCookie, setCookie } from 'hono/cookie';
 import type { AppEnv } from './types';
 
-const COOKIE_NAME = 'td_uid';
+const COOKIE_NAME = 'ratediban_uid';
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 năm
-const DEV_SALT = 'toan-dien-local-dev-salt-change-me';
+const DEV_SALT = 'ratediban-local-dev-salt-change-me';
 const UID_PATTERN = /^[a-f0-9-]{16,64}$/i;
 
 export async function sha256Hex(input: string): Promise<string> {

@@ -50,8 +50,8 @@ export function CharacterCard({
           <p className="truncate text-[14.5px] font-semibold leading-tight tracking-[-0.015em] md:text-[15.5px]">
             {character.name}
           </p>
-          <p className="mt-1 truncate text-[9.5px] font-semibold uppercase leading-none tracking-[0.13em] text-muted md:text-[10px]">
-            {character.category ?? 'Chưa phân loại'}
+          <p className="mt-1 text-[9.5px] font-semibold uppercase leading-[1.35] tracking-[0.13em] text-muted md:text-[10px]">
+            <span className="break-words">{character.category ?? 'Chưa phân loại'}</span>
             {showVotes && character.votes > 0 ? (
               <span className="tabular-nums"> · {character.votes} phiếu</span>
             ) : null}
@@ -67,7 +67,8 @@ export function CharacterCard({
     </>
   );
 
-  const baseClass = cn('group block w-full text-left', className);
+  // flex-col để nội dung luôn bám mép trên khi thẻ bị kéo cao bằng hàng (tránh lệch tên giữa các thẻ).
+  const baseClass = cn('group flex w-full flex-col text-left', className);
 
   if (onClick) {
     return (

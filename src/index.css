@@ -99,6 +99,18 @@
 }
 
 @layer components {
+  /* ---------------------------- Select có mũi tên --------------------------- */
+  /* Ẩn mũi tên mặc định của trình duyệt và chỉ vẽ duy nhất một chevron tùy chỉnh. */
+  .select-chevron {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23707072' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 9.5 6.5 6.5 6.5-6.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 16px 16px;
+  }
+
   /* ----------------------------- Slider cảm ứng ---------------------------- */
   .range {
     -webkit-appearance: none;

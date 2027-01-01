@@ -9,16 +9,16 @@ binding = "ASSETS"
 not_found_handling = "single-page-application"
 run_worker_first = ["/api/*"]
 
-# 1) Tạo D1:  npx wrangler d1 create toan-dien-db
+# 1) Tạo D1:  npx wrangler d1 create ratediban-db
 # 2) Dán database_id thật vào bên dưới (bắt buộc trước khi deploy remote).
 [[d1_databases]]
 binding = "DB"
-database_name = "toan-dien-db"
+database_name = "ratediban-db"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
-# 1) Tạo R2:  npx wrangler r2 bucket create toan-dien-images
+# 1) Tạo R2:  npx wrangler r2 bucket create ratediban-images
 # 2) Có thể đặt PUBLIC_R2_BASE_URL (custom domain) để trả URL ảnh trực tiếp từ R2.
 [[r2_buckets]]
 binding = "IMAGES"
-bucket_name = "toan-dien-images"
+bucket_name = "ratediban-images"

@@ -48,7 +48,7 @@ export function CharacterImage({
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
-      fetchPriority={eager ? 'high' : 'auto'}
+      {...({ fetchpriority: eager ? 'high' : 'auto' } as Record<string, string>)}
       sizes={sizes}
       draggable={false}
       onError={() => setFailed(true)}

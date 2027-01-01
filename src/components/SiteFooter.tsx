@@ -9,7 +9,7 @@ export function SiteFooter() {
           Điểm số do cộng đồng đóng góp và chỉ mang tính tham khảo. Mỗi người một lượt cho mỗi nhân vật — gửi lại
           để cập nhật.
         </p>
-        <p className="text-[12px] tabular-nums text-muted">© 2026 Toàn Diện</p>
+        <p className="text-[12px] tabular-nums text-muted">© 2026 Rate Đi Bạn</p>
       </div>
     </footer>
   );

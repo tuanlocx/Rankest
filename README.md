@@ -12,7 +12,7 @@ Nền tảng cộng đồng đánh giá & bình chọn nhân vật: mỗi ngư�
 
 | Trang | Đường dẫn | Nội dung |
 | --- | --- | --- |
-| Trang chủ | `/` | Hero “AI LÀ NGƯỜI TOÀN DIỆN NHẤT?”, Top 3 OVR, 4 người dẫn đầu theo chỉ số, 3 bước tính điểm, nhân vật mới thêm |
+| Trang chủ | `/` | Hero “AI LÀ NGƯỜI ĐÁNG RATE NHẤT?”, Top 3 OVR, 4 người dẫn đầu theo chỉ số, 3 bước tính điểm, nhân vật mới thêm |
 | Bảng xếp hạng | `/bang-xep-hang` | 5 tab chỉ số (OVR, Ngoại hình, Tính cách, IQ, EQ), tìm theo tên, lọc danh mục, `Chính thức (≥ 3 phiếu)` ↔ `Tất cả`, podium Top 3 kiểu tạp chí + danh sách từ #4 |
 | Bình chọn | `/binh-chon` | **Chấm nhanh** (`/binh-chon`): một nhân vật lớn, 4 thanh trượt, OVR dự kiến cập nhật trực tiếp, thanh Gửi/Bỏ qua cố định trên mobile. **Lưới khám phá** (`?mode=grid`): lọc `Tất cả` / `Chưa đánh giá` / `Đã đánh giá` + danh mục. `?focus=<id>` đưa nhân vật cụ thể lên đầu hàng đợi |
 | Đề cử | `/de-cu` | Form thêm nhân vật: tên (2–60 ký tự), mô tả (≤ 280 ký tự, có bộ đếm), ảnh tải lên (nén bằng Canvas trước khi gửi) hoặc URL, danh mục tùy chọn, xem trước trực tiếp, Turnstile tùy chọn |
@@ -50,7 +50,7 @@ Hono + Zod
 ├── worker/
 │   ├── index.ts                 # Entrypoint Cloudflare Worker
 │   ├── app.ts                   # Hono app: routes, upload, phục vụ ảnh R2, xử lý lỗi
-│   ├── identity.ts              # Cookie ẩn danh td_uid + băm SHA-256 + salt
+│   ├── identity.ts              # Cookie ẩn danh ratediban_uid + băm SHA-256 + salt
 │   ├── mappers.ts               # Chuyển row D1 → DTO (làm tròn điểm, userVote…)
 │   └── types.ts                 # Kiểu Env/Bindings của worker
 ├── migrations/0001_init.sql     # Tạo bảng characters, votes, reports + index
@@ -125,14 +125,14 @@ Biến môi trường:
 npx wrangler login
 
 # 1) Tạo D1 và đưa database_id thật vào wrangler.toml
-npx wrangler d1 create toan-dien-db
+npx wrangler d1 create ratediban-db
 
 # 2) Tạo bucket R2
-npx wrangler r2 bucket create toan-dien-images
+npx wrangler r2 bucket create ratediban-images
 
 # 3) Áp migration (+ seed nếu muốn có dữ liệu mẫu) lên D1 remote
-npx wrangler d1 migrations apply toan-dien-db --remote   # hoặc: npm run db:migrate:remote
-npx wrangler d1 execute toan-dien-db --remote --file=seed.sql   # tùy chọn — hoặc: npm run db:seed:remote
+npx wrangler d1 migrations apply ratediban-db --remote   # hoặc: npm run db:migrate:remote
+npx wrangler d1 execute ratediban-db --remote --file=seed.sql   # tùy chọn — hoặc: npm run db:seed:remote
 
 # 4) Đặt secret cho Worker production
 npx wrangler secret put VOTER_SALT
@@ -155,7 +155,7 @@ Ghi chú quan trọng:
 
 ```bash
 curl https://ratediban.<your-subdomain>.workers.dev/api/health
-# → {"ok":true,"service":"toan-dien-api"}
+# → {"ok":true,"service":"ratediban-api"}
 ```
 
 ---
@@ -174,7 +174,7 @@ Base: `/api`. Mọi phản hồi JSON; lỗi có dạng `{ "error": { "code", "m
 | `POST /api/uploads` | Tải ảnh lên (`multipart/form-data`, trường `file`). Chỉ nhận JPEG/PNG/WebP ≤ 3MB, kiểm tra magic bytes khớp định dạng khai báo. Trả **201** `{ url, key, size, contentType }` |
 | `GET /api/images/*` | Phục vụ ảnh đã tải lên từ R2 (chỉ key dạng `characters/<năm>/<uuid>.<ext>`), có `ETag`, `304`, cache `immutable` |
 | `POST /api/characters/:id/report` | Báo cáo nội dung. Body: `{ reason }` (4–300 ký tự). Trả **201** `{ ok: true }`; báo cáo trùng từ cùng người trong 24 giờ được gộp (vẫn trả `ok: true`) |
-| `GET /api/health` | Kiểm tra D1: `{ ok: true, service: "toan-dien-api" }` |
+| `GET /api/health` | Kiểm tra D1: `{ ok: true, service: "ratediban-api" }` |
 
 Mã lỗi thường gặp: `VALIDATION_ERROR` (400), `INVALID_JSON` (400), `INVALID_CURSOR` (400), `FILE_REQUIRED` / `EMPTY_FILE` / `INVALID_FORM_DATA` (400), `NOT_FOUND` (404), `FILE_TOO_LARGE` (413), `UNSUPPORTED_TYPE` / `INVALID_IMAGE` / `TYPE_MISMATCH` (415), `IMAGE_NOT_FOUND` (400), `TURNSTILE_FAILED` (400) / `TURNSTILE_UNAVAILABLE` (502), `STORAGE_UNAVAILABLE` (503), `STORAGE_ERROR` (500), `INTERNAL_ERROR` (500).
 
@@ -196,7 +196,7 @@ Mã lỗi thường gặp: `VALIDATION_ERROR` (400), `INVALID_JSON` (400), `INVA
 
 ### Chống spam & ẩn danh
 
-- Mỗi trình duyệt được cấp cookie `td_uid` (**HttpOnly**, `SameSite=Lax`, `Secure` khi HTTPS, sống 1 năm) — không lưu thông tin cá nhân.
+- Mỗi trình duyệt được cấp cookie `ratediban_uid` (**HttpOnly**, `SameSite=Lax`, `Secure` khi HTTPS, sống 1 năm) — không lưu thông tin cá nhân.
 - Server băm `voterHash = SHA-256("voter:" + VOTER_SALT + ":" + uid)`; báo cáo dùng tiền tố `"report:"`. D1 chỉ lưu bản băm.
 - **Mỗi người một phiếu hiệu lực cho mỗi nhân vật:** khóa duy nhất `(character_id, voter_hash)`; gửi lại sẽ `UPDATE` phiếu cũ (`updated: true`), số phiếu không tăng.
 - Báo cáo được chống trùng theo `(character_id, reporter_hash)` trong vòng 24 giờ.

@@ -1,5 +1,5 @@
--- 0001_init.sql — Khởi tạo lược đồ D1 cho Toàn Diện
--- Áp dụng: wrangler d1 migrations apply toan-dien-db --local (hoặc --remote)
+-- 0001_init.sql — Khởi tạo lược đồ D1 cho Rate Đi Bạn (ratediban)
+-- Áp dụng: wrangler d1 migrations apply ratediban-db --local (hoặc --remote)
 
 CREATE TABLE IF NOT EXISTS characters (
   id          TEXT PRIMARY KEY,

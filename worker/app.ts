@@ -149,7 +149,7 @@ app.use('/api/*', async (c, next) => {
 app.get('/api/health', async (c) => {
   try {
     await c.env.DB.prepare('SELECT 1 AS ok').first();
-    return c.json({ ok: true, service: 'toan-dien-api' });
+    return c.json({ ok: true, service: 'ratediban-api' });
   } catch {
     return c.json({ ok: false }, 503);
   }

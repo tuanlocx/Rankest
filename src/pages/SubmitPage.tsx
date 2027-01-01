@@ -35,6 +35,7 @@ import { cn } from '@/lib/cn';
 import { CATEGORIES, MAX_DESCRIPTION_LENGTH, type Category } from '@/shared/constants';
 import {
   createCharacterSchema,
+  isAllowedImageUrl,
   type ApiErrorDetail,
 } from '@/shared/schemas';
 import { useRefresh } from '@/state/RefreshContext';
@@ -148,7 +149,12 @@ function CharacterPreview({
         </div>
       )}
 
-      <div className="relative mx-auto aspect-[3/4] w-full max-w-[300px] overflow-hidden rounded-[2px] bg-mist">
+      <div
+        className={cn(
+          'relative mx-auto aspect-[3/4] w-full overflow-hidden rounded-[2px] bg-mist',
+          compact ? 'max-w-[240px]' : 'max-w-[300px]',
+        )}
+      >
         <CharacterImage
           src={imageUrl || null}
           alt={trimmedName || 'Ảnh xem trước nhân vật'}
@@ -161,7 +167,7 @@ function CharacterPreview({
         />
       </div>
 
-      <div className="mx-auto mt-4 max-w-[300px]">
+      <div className={cn('mx-auto mt-4', compact ? 'max-w-[240px]' : 'max-w-[300px]')}>
         <p className="text-[9.5px] font-semibold uppercase tracking-[0.15em] text-muted">
           {category || 'Chưa phân loại'}
         </p>
@@ -217,6 +223,7 @@ export default function SubmitPage() {
   const [submitting, setSubmitting] = useState(false);
   const [created, setCreated] = useState<CharacterDetail | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [urlTouched, setUrlTouched] = useState(false);
 
   const [turnstileToken, setTurnstileToken] = useState('');
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
@@ -224,12 +231,20 @@ export default function SubmitPage() {
   const uploadAttemptRef = useRef(0);
   const objectUrlRef = useRef<string | null>(null);
   const formTopRef = useRef<HTMLDivElement>(null);
+  const previewDialogRef = useRef<HTMLDivElement>(null);
 
   const { refresh } = useRefresh();
   const { showToast } = useToast();
 
   useLockBodyScroll(previewOpen);
   useEscapeKey(previewOpen, () => setPreviewOpen(false));
+
+  // Đưa focus vào hộp thoại xem trước để bàn phím / trình đọc màn hình theo đúng ngữ cảnh.
+  useEffect(() => {
+    if (!previewOpen) return;
+    const timer = window.setTimeout(() => previewDialogRef.current?.focus(), 60);
+    return () => window.clearTimeout(timer);
+  }, [previewOpen]);
 
   const revokeObjectUrl = useCallback(() => {
     if (objectUrlRef.current) {
@@ -346,6 +361,7 @@ export default function SubmitPage() {
   const handleSourceChange = (next: ImageSource) => {
     if (next === source) return;
     setSource(next);
+    setUrlTouched(false);
     clearFieldError('imageUrl');
   };
 
@@ -437,6 +453,7 @@ export default function SubmitPage() {
     }
 
     if (Object.keys(nextErrors).length > 0) {
+      if (source === 'url' && nextErrors.imageUrl) setUrlTouched(true);
       setErrors(nextErrors);
       focusFirstError(nextErrors);
       return;
@@ -496,6 +513,7 @@ export default function SubmitPage() {
     setSource('upload');
     setImageUrlInput('');
     setUpload({ status: 'idle' });
+    setUrlTouched(false);
     setErrors({});
     setSubmitError(null);
     setPreviewOpen(false);
@@ -508,7 +526,13 @@ export default function SubmitPage() {
   const descriptionOver = description.length > MAX_DESCRIPTION_LENGTH;
   const descriptionError = errors.description ?? (descriptionOver ? `Mô tả tối đa ${MAX_DESCRIPTION_LENGTH} ký tự.` : undefined);
   const nameError = errors.name;
-  const imageError = errors.imageUrl;
+  // Kiểm tra định dạng URL ngay khi người dùng rời ô nhập (hoặc sau lần gửi lỗi) để thông báo khớp với aria-invalid.
+  const trimmedUrlInput = imageUrlInput.trim();
+  const liveUrlError =
+    source === 'url' && urlTouched && trimmedUrlInput.length > 0 && !isAllowedImageUrl(trimmedUrlInput)
+      ? 'URL ảnh không hợp lệ'
+      : undefined;
+  const imageError = errors.imageUrl ?? liveUrlError;
   const turnstileError = errors.turnstileToken;
 
   const handleTurnstileToken = useCallback((token: string) => {
@@ -537,7 +561,7 @@ export default function SubmitPage() {
           Đề cử.
         </h1>
         <p className="mt-4 max-w-2xl text-[15px] leading-[1.65] text-muted">
-          Biết một người thú vị, có tài hoặc đơn giản là “toàn diện”? Gửi hồ sơ ngắn gọn để cộng đồng chấm điểm.
+          Biết một người thú vị, có tài hoặc đơn giản là “đáng rate”? Gửi hồ sơ ngắn gọn để cộng đồng chấm điểm.
         </p>
       </section>
 
@@ -917,6 +941,7 @@ export default function SubmitPage() {
                             setImageUrlInput(event.target.value);
                             clearFieldError('imageUrl');
                           }}
+                          onBlur={() => setUrlTouched(true)}
                           maxLength={2048}
                           autoComplete="off"
                           autoCapitalize="none"
@@ -931,6 +956,7 @@ export default function SubmitPage() {
                             type="button"
                             onClick={() => {
                               setImageUrlInput('');
+                              setUrlTouched(false);
                               clearFieldError('imageUrl');
                               document.getElementById('submit-image-url')?.focus();
                             }}
@@ -1081,12 +1107,14 @@ export default function SubmitPage() {
               className="backdrop-enter absolute inset-0 bg-black/40"
             />
             <div
+              ref={previewDialogRef}
               role="dialog"
               aria-modal="true"
               aria-label="Xem trước thẻ nhân vật"
-              className="page-enter relative z-10 max-h-[90dvh] w-full overflow-y-auto rounded-t-[18px] bg-white p-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] shadow-[0_-8px_30px_rgba(0,0,0,0.10)] sm:max-w-md sm:rounded-[8px] sm:pb-5 sm:shadow-[0_12px_40px_rgba(0,0,0,0.16)]"
+              tabIndex={-1}
+              className="page-enter relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-[18px] bg-white shadow-[0_-8px_30px_rgba(0,0,0,0.10)] outline-none sm:max-w-md sm:rounded-[8px] sm:shadow-[0_12px_40px_rgba(0,0,0,0.16)]"
             >
-              <div className="mb-1 flex items-center justify-between gap-3">
+              <div className="flex shrink-0 items-center justify-between gap-3 px-4 pb-1 pt-1 sm:px-5 sm:pb-1.5 sm:pt-2">
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">Xem trước thẻ</p>
                 <button
                   type="button"
@@ -1098,21 +1126,26 @@ export default function SubmitPage() {
                 </button>
               </div>
 
-              <CharacterPreview
-                name={name}
-                description={description}
-                category={category}
-                imageUrl={previewUrl}
-                compact
-              />
+              {/* Phần thẻ được cuộn độc lập; nút quay lại luôn cố định ở đáy hộp thoại. */}
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-3 sm:px-5">
+                <CharacterPreview
+                  name={name}
+                  description={description}
+                  category={category}
+                  imageUrl={previewUrl}
+                  compact
+                />
+              </div>
 
-              <button
-                type="button"
-                onClick={() => setPreviewOpen(false)}
-                className="mt-4 flex h-12 w-full items-center justify-center rounded-full bg-ink px-6 text-sm font-semibold text-white transition-colors duration-200 hover:bg-black"
-              >
-                Quay lại chỉnh sửa
-              </button>
+              <div className="shrink-0 border-t border-line bg-white px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-3 sm:px-5 sm:pb-4">
+                <button
+                  type="button"
+                  onClick={() => setPreviewOpen(false)}
+                  className="flex h-12 w-full items-center justify-center rounded-full bg-ink px-6 text-sm font-semibold text-white transition-colors duration-200 hover:bg-black"
+                >
+                  Quay lại chỉnh sửa
+                </button>
+              </div>
             </div>
           </div>,
           document.body,

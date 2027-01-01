@@ -10,7 +10,7 @@ import {
 } from '@/api/client';
 import { CharacterCard } from '@/components/CharacterCard';
 import { CharacterImage } from '@/components/CharacterImage';
-import { ChevronDownIcon, RefreshIcon } from '@/components/Icons';
+import { RefreshIcon } from '@/components/Icons';
 import { ScoreSliders } from '@/components/ScoreSliders';
 import { CharacterCardSkeleton, Skeleton } from '@/components/Skeleton';
 import { cn } from '@/lib/cn';
@@ -85,6 +85,25 @@ export default function VotePage() {
 
   const current = queue[0] ?? null;
   const currentId = current?.id ?? null;
+  const focusBarRef = useRef<HTMLDivElement>(null);
+  const showFocusBar = mode === 'focus' && !focusLoading && !focusError && current !== null;
+
+  // Báo chiều cao thanh hành động cố định (mobile) để footer chừa đủ khoảng trống, không bị che.
+  useEffect(() => {
+    if (!showFocusBar) return;
+    const root = document.documentElement;
+    const sync = () => {
+      const height = focusBarRef.current?.offsetHeight ?? 0;
+      if (height > 0) root.style.setProperty('--focus-bar-h', `${height}px`);
+      else root.style.removeProperty('--focus-bar-h');
+    };
+    sync();
+    window.addEventListener('resize', sync);
+    return () => {
+      window.removeEventListener('resize', sync);
+      root.style.removeProperty('--focus-bar-h');
+    };
+  }, [showFocusBar]);
 
   /* ------------------------------- Data fetching ----------------------------- */
   useEffect(() => {
@@ -436,7 +455,10 @@ export default function VotePage() {
 
               {/* Thanh hành động trên mobile: portal ra body để không bị ảnh hưởng bởi transform của page-enter */}
               {createPortal(
-                <div className="fixed inset-x-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px))] z-30 border-t border-line bg-white px-5 py-3 md:hidden">
+                <div
+                  ref={focusBarRef}
+                  className="fixed inset-x-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px))] z-30 border-t border-line bg-white px-5 py-3 md:hidden"
+                >
                   <FocusActions
                     onSkip={handleSkip}
                     onSubmit={handleSubmit}
@@ -482,7 +504,7 @@ export default function VotePage() {
               </div>
             </div>
 
-            <div className="relative">
+            <div>
               <label htmlFor="vote-grid-category" className="sr-only">
                 Lọc theo danh mục
               </label>
@@ -490,7 +512,7 @@ export default function VotePage() {
                 id="vote-grid-category"
                 value={gridCategory}
                 onChange={(event) => setGridCategory(event.target.value as Category | '')}
-                className="h-11 w-full appearance-none truncate rounded-full border border-line bg-white pl-4 pr-9 text-base font-medium text-ink outline-none transition-colors focus:border-ink focus-visible:outline-none md:w-[220px]"
+                className="select-chevron h-11 w-full truncate rounded-full border border-line bg-white pl-4 pr-9 text-base font-medium text-ink outline-none transition-colors focus:border-ink focus-visible:outline-none md:w-[220px]"
               >
                 <option value="">Tất cả danh mục</option>
                 {CATEGORIES.map((item) => (
@@ -499,10 +521,6 @@ export default function VotePage() {
                   </option>
                 ))}
               </select>
-              <ChevronDownIcon
-                size={16}
-                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-muted"
-              />
             </div>
           </div>
 

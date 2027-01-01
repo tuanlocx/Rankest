@@ -39,7 +39,7 @@ function AppShell() {
           </Routes>
         </main>
 
-        <div className="pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom,0px))] md:pb-0">
+        <div className="pb-[calc(var(--tabbar-h)+var(--focus-bar-h,0px)+env(safe-area-inset-bottom,0px))] md:pb-0">
           <SiteFooter />
         </div>
       </div>

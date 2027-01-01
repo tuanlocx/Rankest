@@ -7,13 +7,13 @@ export function Wordmark({ className }: { className?: string }) {
   return (
     <Link
       to="/"
-      aria-label="Toàn Diện — về trang chủ"
+      aria-label="Rate Đi Bạn — về trang chủ"
       className={cn(
         'inline-flex h-11 shrink-0 items-center whitespace-nowrap text-[19px] font-black uppercase leading-none tracking-[-0.05em] text-ink md:text-[22px]',
         className,
       )}
     >
-      TOÀN DIỆN
+      RATE ĐI BẠN
       <span aria-hidden="true" className="ml-[3px] inline-block h-[7px] w-[7px] bg-ink md:h-2 md:w-2" />
     </Link>
   );
