@@ -27,7 +27,6 @@ import {
   RefreshIcon,
   UploadIcon,
 } from '@/components/Icons';
-import { TurnstileWidget } from '@/components/TurnstileWidget';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { useLockBodyScroll } from '@/hooks/useLockBodyScroll';
 import { compressImage, formatBytes } from '@/lib/image';
@@ -47,7 +46,7 @@ import { useToast } from '@/state/ToastContext';
 
 type ImageSource = 'upload' | 'url';
 
-type FieldName = 'name' | 'description' | 'imageUrl' | 'category' | 'turnstileToken' | 'form';
+type FieldName = 'name' | 'description' | 'imageUrl' | 'category' | 'form';
 type FieldErrors = Partial<Record<FieldName, string>>;
 
 interface StoredImage {
@@ -80,7 +79,6 @@ const FIELD_NAMES: readonly FieldName[] = [
   'description',
   'imageUrl',
   'category',
-  'turnstileToken',
   'form',
 ];
 
@@ -209,8 +207,6 @@ function CharacterPreview({
 /* -------------------------------------------------------------------------- */
 
 export default function SubmitPage() {
-  const turnstileSiteKey = (import.meta.env.VITE_TURNSTILE_SITE_KEY ?? '').trim();
-
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<Category | ''>('');
@@ -224,9 +220,6 @@ export default function SubmitPage() {
   const [created, setCreated] = useState<CharacterDetail | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [urlTouched, setUrlTouched] = useState(false);
-
-  const [turnstileToken, setTurnstileToken] = useState('');
-  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   const uploadAttemptRef = useRef(0);
   const objectUrlRef = useRef<string | null>(null);
@@ -377,7 +370,7 @@ export default function SubmitPage() {
   /* ------------------------------ Gửi form ------------------------------- */
 
   const focusFirstError = (next: FieldErrors) => {
-    const order: FieldName[] = ['name', 'description', 'imageUrl', 'turnstileToken', 'form'];
+    const order: FieldName[] = ['name', 'description', 'imageUrl', 'form'];
     const firstKey = order.find((key) => next[key]);
     if (!firstKey) return;
 
@@ -390,9 +383,7 @@ export default function SubmitPage() {
             ? source === 'url'
               ? 'submit-image-url'
               : 'submit-image-upload'
-            : firstKey === 'turnstileToken'
-              ? 'submit-turnstile'
-              : 'submit-error';
+            : 'submit-error';
 
     window.setTimeout(() => {
       const element = document.getElementById(targetId);
@@ -417,7 +408,6 @@ export default function SubmitPage() {
       description,
       imageUrl: resolvedImageUrl,
       category: category || null,
-      turnstileToken: turnstileSiteKey ? turnstileToken : undefined,
     });
 
     const nextErrors: FieldErrors = {};
@@ -446,10 +436,6 @@ export default function SubmitPage() {
       } else {
         nextErrors.imageUrl = 'Vui lòng tải ảnh nhân vật lên hoặc chuyển sang dùng URL ảnh.';
       }
-    }
-
-    if (turnstileSiteKey && !turnstileToken) {
-      nextErrors.turnstileToken = 'Vui lòng hoàn tất bước xác minh chống spam.';
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -481,10 +467,12 @@ export default function SubmitPage() {
           setErrors(mapped);
           focusFirstError(mapped);
         }
-        if (caught.code === 'TURNSTILE_FAILED' || caught.code === 'TURNSTILE_UNAVAILABLE') {
-          setErrors((previous) => ({ ...previous, turnstileToken: caught.message }));
-        } else if (caught.code === 'IMAGE_NOT_FOUND') {
-          setErrors((previous) => ({ ...previous, imageUrl: caught.message }));
+        if (caught.code === 'IMAGE_NOT_FOUND' || caught.code === 'VALIDATION_ERROR') {
+          if (caught.code === 'IMAGE_NOT_FOUND') {
+            setErrors((previous) => ({ ...previous, imageUrl: caught.message }));
+          } else if (Object.keys(mapped).length === 0) {
+            setSubmitError(caught.message);
+          }
         } else if (Object.keys(mapped).length === 0) {
           setSubmitError(caught.message);
         }
@@ -493,10 +481,6 @@ export default function SubmitPage() {
         const message = getErrorMessage(caught, 'Không thể gửi đề cử. Vui lòng thử lại.');
         setSubmitError(message);
         showToast(message, 'error');
-      }
-      if (turnstileSiteKey) {
-        setTurnstileToken('');
-        setTurnstileResetKey((key) => key + 1);
       }
     } finally {
       setSubmitting(false);
@@ -517,8 +501,6 @@ export default function SubmitPage() {
     setErrors({});
     setSubmitError(null);
     setPreviewOpen(false);
-    setTurnstileToken('');
-    setTurnstileResetKey((key) => key + 1);
   };
 
   /* ------------------------------ Dữ liệu dẫn xuất ----------------------- */
@@ -533,19 +515,6 @@ export default function SubmitPage() {
       ? 'URL ảnh không hợp lệ'
       : undefined;
   const imageError = errors.imageUrl ?? liveUrlError;
-  const turnstileError = errors.turnstileToken;
-
-  const handleTurnstileToken = useCallback((token: string) => {
-    setTurnstileToken(token);
-    if (token) {
-      setErrors((previous) => {
-        if (!previous.turnstileToken) return previous;
-        const next = { ...previous };
-        delete next.turnstileToken;
-        return next;
-      });
-    }
-  }, []);
 
   /* --------------------------------- Render ------------------------------- */
 
@@ -1024,25 +993,6 @@ export default function SubmitPage() {
                   })}
                 </div>
               </section>
-
-              {/* Turnstile */}
-              {turnstileSiteKey && (
-                <div className="mt-9 border-t border-line pt-7">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted">Xác minh chống spam</p>
-                  <div id="submit-turnstile" className="mt-3">
-                    <TurnstileWidget
-                      siteKey={turnstileSiteKey}
-                      onToken={handleTurnstileToken}
-                      resetKey={turnstileResetKey}
-                    />
-                  </div>
-                  {turnstileError && (
-                    <p role="alert" className="mt-2 text-[12.5px] font-medium leading-relaxed text-[#B42318]">
-                      {turnstileError}
-                    </p>
-                  )}
-                </div>
-              )}
 
               {/* Lỗi chung */}
               {submitError && (

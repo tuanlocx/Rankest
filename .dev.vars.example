@@ -1,9 +1,0 @@
-# Sao chép thành .dev.vars để dùng khi chạy `npm run dev` / `npm run preview`.
-# Đặt chuỗi ngẫu nhiên dài (>= 32 ký tự) và GIỮ NGUYÊN khi đã có người bình chọn.
-VOTER_SALT=doi-thanh-chuoi-ngau-nhien-dai-cua-ban
-
-# Tùy chọn — bật Cloudflare Turnstile cho form Đề cử.
-# TURNSTILE_SECRET_KEY=your-turnstile-secret-key
-
-# Tùy chọn — domain công khai của bucket R2. Bỏ trống để phục vụ ảnh qua /api/images/*.
-# PUBLIC_R2_BASE_URL=https://img.example.com

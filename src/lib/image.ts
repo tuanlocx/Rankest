@@ -84,7 +84,7 @@ function drawCover(
 }
 
 /**
- * Nén ảnh phía client bằng Canvas trước khi upload lên R2:
+ * Nén ảnh phía client bằng Canvas trước khi upload lên Supabase Storage:
  * - Giữ tỷ lệ gốc, cạnh dài tối đa 1440px (rộng tối đa 1080px).
  * - Hạ chất lượng JPEG dần để đạt mục tiêu ~850KB, phù hợp mạng 4G.
  * - Luôn xuất JPEG (nền trắng) và đảm bảo ≤ 3MB theo giới hạn server.

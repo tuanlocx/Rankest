@@ -1,8 +1,8 @@
 node_modules
 dist
-.wrangler
-.dev.vars
 .env
 *.local
+.supabase
+supabase/.temp
 .DS_Store
 npm-debug.log*

@@ -19,13 +19,8 @@ export function isHttpUrl(value: string): boolean {
   }
 }
 
-const SAFE_RELATIVE_IMAGE = /^\/(?:api\/images|seed)\/[A-Za-z0-9][A-Za-z0-9/_.-]*$/;
-
-/** Ảnh hợp lệ: URL http(s) công khai, hoặc đường dẫn nội bộ do hệ thống quản lý. */
+/** Ảnh hợp lệ: URL http(s) công khai (Supabase Storage public URL hoặc URL ngoài). */
 export function isAllowedImageUrl(value: string): boolean {
-  if (value.startsWith('/')) {
-    return SAFE_RELATIVE_IMAGE.test(value) && !value.includes('..') && !value.includes('//');
-  }
   return isHttpUrl(value);
 }
 
@@ -81,18 +76,11 @@ export const imageUrlSchema = z
   .max(2048, 'URL ảnh quá dài')
   .refine(isAllowedImageUrl, 'URL ảnh không hợp lệ');
 
-export const turnstileTokenSchema = z
-  .string()
-  .max(2048, 'Mã xác minh quá dài')
-  .optional()
-  .transform((value) => (value && value.trim().length > 0 ? value.trim() : undefined));
-
 export const createCharacterSchema = z.object({
   name: nameSchema,
   description: descriptionSchema,
   imageUrl: imageUrlSchema,
   category: categorySchema.nullish(),
-  turnstileToken: turnstileTokenSchema,
 });
 
 export const characterSummarySchema = z.object({
@@ -183,19 +171,10 @@ export const apiErrorDetailSchema = z.object({
   message: z.string(),
 });
 
-export const apiErrorSchema = z.object({
-  error: z.object({
-    code: z.string(),
-    message: z.string(),
-    details: z.array(apiErrorDetailSchema).optional(),
-  }),
-});
-
 export type ApiErrorDetail = z.infer<typeof apiErrorDetailSchema>;
-export type ApiErrorBody = z.infer<typeof apiErrorSchema>;
 
 /* -------------------------------------------------------------------------- */
-/*  Query params (dùng chung kiểu cho client & server)                         */
+/*  Query params (validate phía client trước khi gọi RPC)                      */
 /* -------------------------------------------------------------------------- */
 
 export const characterFilterSchema = z.enum(['all', 'voted', 'unvoted']);
